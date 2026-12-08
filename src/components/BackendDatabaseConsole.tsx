@@ -32,7 +32,7 @@ const FIRESTORE_DATABASE_ID =
   'ai-studio-fde783d9-7416-4328-b3ba-bd943de6a3ac';
 import { SAMPLE_ACCOUNT_RECORDS } from '../data/sampleAccounts.ts';
 import { auth } from '../lib/firebase.ts';
-import { apiFetchRaw } from '../lib/apiClient.ts';
+import { apiFetchRaw, parseApiResponse, resolveApiRequestUrl } from '../lib/apiClient.ts';
 import {
   exportAccountsToCsv,
   getVariedStarterTokenBalance,
@@ -970,8 +970,8 @@ export function BackendDatabaseConsole({
       }
 
       if (activeEndpoint.path === '/api/health') {
-        const res = await fetch('/api/health');
-        const data = await res.json();
+        const res = await fetch(resolveApiRequestUrl('/api/health'));
+        const data = await parseApiResponse(res);
         setApiResponse({
           httpStatus: res.status,
           durationMs: Math.round(performance.now() - start),

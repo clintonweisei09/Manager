@@ -18,3 +18,7 @@ View your app in AI Studio: https://ai.studio/apps/fde783d9-7416-4328-b3ba-bd943
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+## GitHub Pages
+
+The static app is published at https://clintonweisei09.github.io/Manager/. GitHub Pages serves the frontend only; `/api/*` features require the Express API server to be deployed separately. Until then, those actions report that the backend is unavailable instead of displaying GitHub's HTML 404 page.
