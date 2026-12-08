@@ -229,9 +229,6 @@ export async function signInWithGoogle(): Promise<{ user: User }> {
       if (previousUid && previousUid !== result.user.uid) {
         clearInMemoryGoogleSession();
       }
-      if (!getCachedGoogleAccessToken()) {
-        await loadPersistedGoogleAccessToken(result.user.uid);
-      }
       return { user: result.user };
     } finally {
       isSigningIn = false;
@@ -297,7 +294,7 @@ export function subscribeAuthState(
   onUser: (user: User | null, accessToken: string | null) => void
 ) {
   let latestEventId = 0;
-  return onAuthStateChanged(auth, async (user) => {
+  return onAuthStateChanged(auth, (user) => {
     const eventId = ++latestEventId;
     if (!user && isSigningIn) {
       return;
@@ -307,20 +304,22 @@ export function subscribeAuthState(
       onUser(null, null);
       return;
     }
-    if (inFlightGmailOAuth) {
-      try {
-        await inFlightGmailOAuth;
-      } catch {
-        // Proceed with current user state if Gmail OAuth failed or was cancelled
+    const emitCurrentAuthState = () => {
+      if (eventId === latestEventId) {
+        onUser(user, getCachedGoogleAccessToken());
       }
+    };
+
+    emitCurrentAuthState();
+    if (inFlightGmailOAuth) {
+      void inFlightGmailOAuth.then(emitCurrentAuthState, emitCurrentAuthState);
+    } else if (!getCachedGoogleAccessToken()) {
+      void loadPersistedGoogleAccessToken(user.uid).then((token) => {
+        if (token) {
+          emitCurrentAuthState();
+        }
+      });
     }
-    if (!getCachedGoogleAccessToken()) {
-      await loadPersistedGoogleAccessToken(user.uid);
-    }
-    if (eventId !== latestEventId) {
-      return;
-    }
-    onUser(user, getCachedGoogleAccessToken());
   });
 }
 

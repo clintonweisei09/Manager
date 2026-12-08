@@ -466,7 +466,7 @@ function MegaManagerShell() {
       const res = await signInWithGoogle();
       setUser(res.user);
       setGoogleAccessToken(getCachedGoogleAccessToken());
-      await initializeSignedInUser(res.user);
+      void initializeSignedInUser(res.user);
       pushToast('Signed In', `Authenticated as ${res.user.email}`, 'success');
     } catch (err) {
       setAuthError(formatFirebaseAuthError(err));
