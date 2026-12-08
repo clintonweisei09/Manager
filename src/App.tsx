@@ -576,6 +576,7 @@ function MegaManagerShell() {
               auditLogs={auditLogs}
               verifications={verifications}
               canManageAccounts={canApprove}
+              canEditAccounts={isBootstrappedAdmin}
               onCreateAccount={(payload) => createAdvertiserAccount(user.uid, userEmail, payload)}
               onUpdateAccount={(id, updates) => updateAdvertiserAccount(id, user.uid, userEmail, updates)}
               onDeleteAccount={(id, accountCode) =>
@@ -787,6 +788,7 @@ function MegaManagerShell() {
               userRole={effectiveRole}
               isSuperAdmin={isSuperAdmin}
               canManageAccounts={canApprove}
+              canEditAccounts={isBootstrappedAdmin}
               collections={scopedCollections}
               onSeedDemo={handleSeedDemo}
               seeding={seeding}

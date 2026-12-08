@@ -39,6 +39,7 @@ interface AccountsViewProps {
   auditLogs: AuditLog[];
   verifications?: VerificationRecord[];
   canManageAccounts?: boolean;
+  canEditAccounts?: boolean;
   onCreateAccount: (payload: Omit<AdvertiserAccount, 'id' | 'ownerId' | 'createdAt' | 'updatedAt'>) => Promise<string>;
   onUpdateAccount: (id: string, updates: Partial<AdvertiserAccount>) => Promise<void>;
   onDeleteAccount: (id: string, accountCode: string) => Promise<void>;
@@ -59,6 +60,7 @@ export function AccountsView({
   auditLogs,
   verifications = [],
   canManageAccounts = false,
+  canEditAccounts = false,
   onCreateAccount,
   onUpdateAccount,
   onDeleteAccount,
@@ -249,7 +251,7 @@ export function AccountsView({
   };
 
   const handleBulkStatusApply = async () => {
-    if (!canManageAccounts || selectedAccounts.length === 0) return;
+    if (!canEditAccounts || selectedAccounts.length === 0) return;
     setBulkBusy(true);
     let updatedCount = 0;
     const failures: string[] = [];
@@ -780,8 +782,8 @@ export function AccountsView({
               </div>
             </div>
 
-            {canManageAccounts ? (
-              <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {canEditAccounts && (
                 <div className="flex items-center gap-2">
                   <select
                     value={bulkTargetStatus}
@@ -806,7 +808,8 @@ export function AccountsView({
                     Apply Status
                   </button>
                 </div>
-
+              )}
+              {canManageAccounts && (
                 <button
                   type="button"
                   disabled={validSelectedIds.size === 0 || bulkBusy}
@@ -816,11 +819,12 @@ export function AccountsView({
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Delete Selected ({validSelectedIds.size})</span>
                 </button>
-              </div>
-            ) : (
+              )}
+            </div>
+            {!canManageAccounts && (
               <div className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                 <Lock className="w-3.5 h-3.5" />
-                <span>Only an Admin or the App Owner can bulk change status or remove saved accounts.</span>
+                <span>Only the App Owner can change status; Admins or the App Owner can remove saved accounts.</span>
               </div>
             )}
           </motion.div>
@@ -964,15 +968,15 @@ export function AccountsView({
                           size="sm"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setDrawerInitialMode(canManageAccounts ? 'edit_account' : 'overview');
+                            setDrawerInitialMode(canEditAccounts ? 'edit_account' : 'overview');
                             setSelectedAccount(acc);
                           }}
                           title={
-                            canManageAccounts
+                            canEditAccounts
                               ? acc.profileTokenPrefix
                                 ? `Token prefix ${acc.profileTokenPrefix}... — click to edit account`
                                 : 'Click to edit account tokens'
-                              : 'Saved permanently — Admin or App Owner required to edit'
+                              : 'Only the App Owner can edit saved accounts'
                           }
                         />
                       </td>
@@ -996,36 +1000,37 @@ export function AccountsView({
                           <Eye className="w-3.5 h-3.5" />
                           <span>View</span>
                         </button>
-                        {canManageAccounts ? (
-                          <>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setDrawerInitialMode('edit_profile');
-                                setSelectedAccount(acc);
-                              }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border border-blue-200 dark:border-blue-800/80 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
-                            >
-                              <Edit3 className="w-3.5 h-3.5" />
-                              <span>Edit</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setDeleteTarget(acc);
-                              }}
-                              className="p-1.5 rounded-md text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
-                              aria-label={`Remove ${acc.accountCode}`}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </>
-                        ) : (
+                        {canEditAccounts && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDrawerInitialMode('edit_profile');
+                              setSelectedAccount(acc);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border border-blue-200 dark:border-blue-800/80 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            <span>Edit</span>
+                          </button>
+                        )}
+                        {canManageAccounts && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeleteTarget(acc);
+                            }}
+                            className="p-1.5 rounded-md text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                            aria-label={`Remove ${acc.accountCode}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                        {!canEditAccounts && (
                           <span
                             className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-400 dark:text-slate-500"
-                            title="Saved permanently — only an Admin or the App Owner can edit or remove accounts"
+                            title="Only the App Owner can edit saved accounts"
                           >
                             <Lock className="w-3 h-3" />
                             <span>Saved</span>
@@ -1465,7 +1470,7 @@ export function AccountsView({
         key={liveSelectedAccount ? `${liveSelectedAccount.id}-${drawerInitialMode}` : 'closed'}
         account={liveSelectedAccount}
         initialMode={drawerInitialMode}
-        canManageAccounts={canManageAccounts}
+        canEditAccounts={canEditAccounts}
         advertisements={advertisements}
         locations={locations}
         auditLogs={auditLogs}

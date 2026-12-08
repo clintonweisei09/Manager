@@ -349,6 +349,7 @@ interface BackendDatabaseConsoleProps {
   userRole: string;
   isSuperAdmin: boolean;
   canManageAccounts?: boolean;
+  canEditAccounts?: boolean;
   theme?: 'light' | 'dark';
   onToggleTheme?: () => void;
   onSignOut?: () => void;
@@ -418,6 +419,7 @@ export function BackendDatabaseConsole({
   userRole,
   isSuperAdmin,
   canManageAccounts = false,
+  canEditAccounts = false,
   theme = 'light',
   onToggleTheme,
   onSignOut,
@@ -436,6 +438,7 @@ export function BackendDatabaseConsole({
   onNotify,
 }: BackendDatabaseConsoleProps) {
   const hasAccountAdminRights = isSuperAdmin || canManageAccounts;
+  const hasAccountEditRights = canEditAccounts;
   const [activeTab, setActiveTab] = useState<ConsoleTab>('database');
   const [activeCollection, setActiveCollection] = useState<CollectionKey>('advertiser_accounts');
   const [dbViewMode, setDbViewMode] = useState<'table' | 'json'>('table');
@@ -570,10 +573,10 @@ export function BackendDatabaseConsole({
       return;
     }
 
-    if (activeCollection === 'advertiser_accounts' && !hasAccountAdminRights) {
+    if (activeCollection === 'advertiser_accounts' && !hasAccountEditRights) {
       onNotify(
-        'Admin or Owner Required',
-        'Saved advertiser accounts can only be edited or removed by an Admin or the App Owner.',
+        'App Owner Required',
+        'Only the App Owner can edit saved advertiser accounts.',
         'warning'
       );
       return;
@@ -593,7 +596,7 @@ export function BackendDatabaseConsole({
 
     setSavingDoc(true);
     try {
-      if (activeCollection === 'advertiser_accounts' && !isSuperAdmin) {
+      if (activeCollection === 'advertiser_accounts') {
         const patch: Partial<AdvertiserAccount> = {};
         for (const key of OWNER_ACCOUNT_PATCH_KEYS) {
           if (key in parsed) {
@@ -1562,7 +1565,7 @@ export function BackendDatabaseConsole({
                       onChange={(e) => setEditorJson(e.target.value)}
                       readOnly={
                         !MUTABLE_COLLECTIONS.has(activeCollection) ||
-                        (activeCollection === 'advertiser_accounts' && !hasAccountAdminRights)
+                        (activeCollection === 'advertiser_accounts' && !hasAccountEditRights)
                       }
                       rows={18}
                       spellCheck={false}
@@ -1570,13 +1573,13 @@ export function BackendDatabaseConsole({
                     />
 
                     {MUTABLE_COLLECTIONS.has(activeCollection) &&
-                    (activeCollection !== 'advertiser_accounts' || hasAccountAdminRights) ? (
+                    (activeCollection !== 'advertiser_accounts' || hasAccountEditRights) ? (
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {isSuperAdmin
+                          {activeCollection === 'advertiser_accounts'
+                            ? 'App Owner Mode · Saved account fields editable'
+                            : isSuperAdmin
                             ? 'Owner Full-Access Mode · All fields editable'
-                            : hasAccountAdminRights && activeCollection === 'advertiser_accounts'
-                            ? 'Admin Mode · Saved accounts editable'
                             : 'Validates against Firestore security rules on save.'}
                         </span>
                         <button
@@ -1592,7 +1595,7 @@ export function BackendDatabaseConsole({
                     ) : (
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">
                         {activeCollection === 'advertiser_accounts'
-                          ? 'Saved accounts are protected — only an Admin or the App Owner can edit or remove them.'
+                          ? 'Saved accounts are protected — only the App Owner can edit them.'
                           : 'Audit and automation logs are immutable append-only records.'}
                       </p>
                     )}

@@ -43,7 +43,7 @@ export type AccountDrawerMode = 'overview' | 'edit_profile' | 'edit_account';
 interface AccountDetailDrawerProps {
   account: AdvertiserAccount | null;
   initialMode?: AccountDrawerMode;
-  canManageAccounts?: boolean;
+  canEditAccounts?: boolean;
   advertisements: Advertisement[];
   locations: AdvertisementLocation[];
   auditLogs: AuditLog[];
@@ -71,7 +71,7 @@ function formatFirestoreTime(ts: unknown): string {
 export function AccountDetailDrawer({
   account,
   initialMode = 'overview',
-  canManageAccounts = false,
+  canEditAccounts = false,
   advertisements,
   locations,
   auditLogs,
@@ -84,7 +84,7 @@ export function AccountDetailDrawer({
   onSaveUpdates,
   onNotify,
 }: AccountDetailDrawerProps) {
-  const [mode, setMode] = useState<AccountDrawerMode>(canManageAccounts ? initialMode : 'overview');
+  const [mode, setMode] = useState<AccountDrawerMode>(canEditAccounts ? initialMode : 'overview');
 
   // Profile fields
   const [advertiserName, setAdvertiserName] = useState(account?.advertiserName || '');
@@ -167,8 +167,8 @@ export function AccountDetailDrawer({
   };
 
   const handleSave = async () => {
-    if (!canManageAccounts) {
-      onNotify?.('Permission Required', 'Only an Admin or the App Owner can edit saved accounts.', 'warning');
+    if (!canEditAccounts) {
+      onNotify?.('Permission Required', 'Only the App Owner can edit saved accounts.', 'warning');
       return;
     }
     setSaving(true);
@@ -254,8 +254,8 @@ export function AccountDetailDrawer({
   };
 
   const handleGenerateToken = async () => {
-    if (!canManageAccounts) {
-      onNotify?.('Permission Required', 'Only an Admin or the App Owner can generate or rotate tokens.', 'warning');
+    if (!canEditAccounts) {
+      onNotify?.('Permission Required', 'Only the App Owner can generate or rotate account tokens.', 'warning');
       return;
     }
     setGeneratingToken(true);
@@ -391,7 +391,7 @@ export function AccountDetailDrawer({
               type="button"
               onClick={() => setMode('overview')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
-                mode === 'overview' || !canManageAccounts
+                mode === 'overview' || !canEditAccounts
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-xs border border-slate-200 dark:border-slate-700'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
@@ -399,7 +399,7 @@ export function AccountDetailDrawer({
               <Eye className="w-3.5 h-3.5" />
               <span>Overview</span>
             </button>
-            {canManageAccounts ? (
+            {canEditAccounts ? (
               <>
                 <button
                   type="button"
@@ -429,11 +429,11 @@ export function AccountDetailDrawer({
             ) : (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs text-slate-500 dark:text-slate-400">
                 <Lock className="w-3.5 h-3.5" />
-                <span>Saved permanently · Admin or Owner required to edit or remove</span>
+                <span>Saved permanently · Only the App Owner can edit</span>
               </span>
             )}
           </div>
-          {canManageAccounts && mode !== 'overview' && (
+          {canEditAccounts && mode !== 'overview' && (
             <button
               type="button"
               onClick={() => {
@@ -448,7 +448,7 @@ export function AccountDetailDrawer({
         </div>
 
         {/* EDIT PROFILE PANEL */}
-        {canManageAccounts && mode === 'edit_profile' && (
+        {canEditAccounts && mode === 'edit_profile' && (
           <div className="p-4 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/30 dark:bg-blue-950/10 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div>
@@ -687,7 +687,7 @@ export function AccountDetailDrawer({
         )}
 
         {/* EDIT ACCOUNT PANEL */}
-        {canManageAccounts && mode === 'edit_account' && (
+        {canEditAccounts && mode === 'edit_account' && (
           <div className="p-4 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/30 dark:bg-blue-950/10 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div>
@@ -839,7 +839,7 @@ export function AccountDetailDrawer({
         )}
 
         {/* Core Profile Metadata (Overview) */}
-        {(mode === 'overview' || !canManageAccounts) && (
+        {(mode === 'overview' || !canEditAccounts) && (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 space-y-1">
@@ -893,7 +893,7 @@ export function AccountDetailDrawer({
                   {account.notes}
                 </p>
               )}
-              {canManageAccounts && (
+              {canEditAccounts && (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   <button
                     type="button"
@@ -941,7 +941,7 @@ export function AccountDetailDrawer({
                 {account.profileTokenPrefix ? `${account.profileTokenPrefix}...` : 'Not generated yet'}
               </span>
             </div>
-            {canManageAccounts && (
+            {canEditAccounts && (
               <button
                 type="button"
                 onClick={() => void handleGenerateToken()}

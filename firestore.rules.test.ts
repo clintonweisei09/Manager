@@ -99,13 +99,13 @@ describe('Firestore Security Rules & Blueprint Invariants (Dirty Dozen Verificat
     expect(blueprint.firestore['/site_metrics/{metricId}']).toBeDefined();
   });
 
-  it('keeps added advertiser_accounts saved permanently unless edited or removed by Admin or Owner', () => {
+  it('allows only the designated App Owner to update advertiser_accounts', () => {
     const accountBlock = rulesContent.slice(
       rulesContent.indexOf('match /advertiser_accounts/{accountId}'),
       rulesContent.indexOf('// Email connections')
     );
     expect(accountBlock).toContain('allow list: if isSuperAdmin() || isAdmin() || (isVerifiedUser() && resource.data.ownerId == request.auth.uid);');
-    expect(accountBlock).toContain('(isSuperAdmin() || isAdmin()) &&');
+    expect(accountBlock).toContain('isBootstrappedAdmin() &&');
     expect(accountBlock).toContain('allow delete: if isValidId(accountId) && (isSuperAdmin() || isAdmin());');
     expect(accountBlock).not.toContain('allow delete: if isValidId(accountId) && (isOwner(existing().ownerId)');
     expect(rulesContent).toContain(".data.role == 'admin'");

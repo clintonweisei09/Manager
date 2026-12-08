@@ -392,7 +392,7 @@ service cloud.firestore {
       }
     }
 
-    // Advertiser accounts (saved permanently; only super_admin/owner or admin may edit or remove)
+    // Only the designated App Owner may update saved advertiser accounts.
     match /advertiser_accounts/{accountId} {
       allow get: if isValidId(accountId) && (isOwner(existing().ownerId) || isSuperAdmin() || isAdmin());
       allow list: if isSuperAdmin() || isAdmin() || (isVerifiedUser() && resource.data.ownerId == request.auth.uid);
@@ -401,7 +401,7 @@ service cloud.firestore {
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
       allow update: if isValidId(accountId) && isVerifiedUser() && isValidAdvertiserAccount(incoming()) &&
-        (isSuperAdmin() || isAdmin()) &&
+        isBootstrappedAdmin() &&
         (incoming().ownerId == existing().ownerId || isSuperAdmin()) &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time;
