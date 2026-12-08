@@ -461,7 +461,7 @@ export function AccountsView({
         ...accountPayload,
         lastSyncedAt: new Date().toISOString(),
       };
-      setDrawerInitialMode('overview');
+      setDrawerInitialMode(canEditAccounts ? 'edit_profile' : 'overview');
       setSelectedAccount(openedAccount);
 
       setAddOpen(false);
@@ -899,7 +899,7 @@ export function AccountsView({
                           toggleRowSelection(acc.id);
                           return;
                         }
-                        setDrawerInitialMode('overview');
+                        setDrawerInitialMode(canEditAccounts ? 'edit_profile' : 'overview');
                         setSelectedAccount(acc);
                       }}
                       className={`transition-colors cursor-pointer ${
